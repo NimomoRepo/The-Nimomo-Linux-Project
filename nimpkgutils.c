@@ -151,12 +151,28 @@ int main(int argc, char *argv[]) {
         printf("Package successfully removed !\n");
     }
     else if (strcmp(argv[1], "upgrade") == 0 ) {
+        char answer;
+        printf("Upgrading entire system set.\n");
+        printf("Are you sure you want to upgrade the packages: [y/N] ");
+        fflush(stdout);
+        scanf(" %c", &answer);
+        if (answer != 'y' && answer != 'Y') {
+            printf("Aborting upgrade !\n");
+            return 1;
+        }
+        int count = 0;
         FILE *db = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
         if (db == NULL) {
             printf("Error: file does not exist or run via root !\n");
             return 1;
         }
         char line[512];
+        FILE *tmp = fopen("/var/lib/nimpkgutils/pkgs.tmp", "w");
+        if (tmp == NULL) {
+            printf("Are you running as root ?\n");
+            fclose(db);
+            return 1;
+        }
         while (fgets(line, sizeof(line), db) != NULL) {
             line[strcspn(line, "\n")] = '\0';
             char name[128];
@@ -175,15 +191,48 @@ int main(int argc, char *argv[]) {
                 }
             }
             fclose(var); 
+            if (strcmp(repover, version) == 0) {
+               printf("Package %s is up to date !\n", name); 
+               fprintf(tmp, "%s\n", line);
             }
-            printf("The name of the package is: %s\nAnd the version of the package is: %s\nThe repo version is: %s\n", name, version, repover);
+            else {
+                printf("%s is outdated ! Repo version: %s\nInstalled version: %s\n", name, repover, version);
+                printf("Upgrading package...\n");
+                count = count + 1;
+                char pkgdir[512];
+                char pkgrepo[512];
+                snprintf(pkgdir, sizeof(pkgdir), "/tmp/nimpkg/%s/pkg", name);
+                setenv("pkgdir", pkgdir, 1);
+                snprintf(pkgrepo, sizeof(pkgrepo), "/var/lib/nimpkgutils/repo/%s/", name);
+                if (chdir(pkgrepo) != 0 ) {
+                    printf("ERROR: path failed !\n");
+                    fprintf(tmp, "%s\n", line);
+                    continue;
+                }
+                if (system("chmod +x nimbuild.sh") != 0) {
+                    printf("ERROR: chmod +x failed !\n");
+                    fprintf(tmp, "%s\n", line); 
+                    continue;
+                }
+                if (system("sh ./nimbuild.sh") != 0) {
+                    printf("ERROR: the file failed to build !\n");
+                    fprintf(tmp, "%s\n", line); 
+                    continue;
+                }
+                printf("Package succesfully upgraded !\n");
+                fprintf(tmp, "%s %s\n", name, repover);
+            } 
         }
+        else { fprintf(tmp, "%s\n", line); }
+        }
+        fclose(tmp);
         fclose(db);
+        remove("/var/lib/nimpkgutils/pkgs.txt");
+        rename("/var/lib/nimpkgutils/pkgs.tmp", "/var/lib/nimpkgutils/pkgs.txt");
     }
     else {
         printf("Command unknown refer to the man page !\n");
         return 1;
     }
     return 0;
-    
 }
