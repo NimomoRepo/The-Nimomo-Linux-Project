@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
         snprintf(listpath, sizeof(listpath), "/var/lib/nimpkgutils/%s.files", argv[2]);
         FILE *list = fopen(listpath, "r");
         if (list == NULL) {
-            printf("File doesn't exist !");
+            printf("File doesn't exist !\n");
             return 1;
         }
         while (fgets(line, sizeof(line), list) != NULL) {
@@ -128,10 +128,11 @@ int main(int argc, char *argv[]) {
         fclose(db2); fclose(pkgtmp);
         remove("/var/lib/nimpkgutils/pkgs.txt");
         rename("/var/lib/nimpkgutils/pkgs.tmp", "/var/lib/nimpkgutils/pkgs.txt");
-        printf("Package successfully removed !");
+        printf("Package successfully removed !\n");
     }
     else {
-        printf("Command unknown refer to the man page !");
+        printf("Command unknown refer to the man page !\n");
+        return 1
     }
     return 0;
     
