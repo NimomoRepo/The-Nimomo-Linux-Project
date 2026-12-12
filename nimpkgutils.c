@@ -32,6 +32,7 @@ int main(int argc, char *argv[]) {
         char answer;
         printf("Installing nimbuild directory for package: %s...\n", argv[2]);
         printf("Are you sure you want to nimbuild the package: [y/N] ");
+        fflush(stdout);
         scanf(" %c", &answer);
         if (answer != 'y' && answer != 'Y') {
             printf("Aborting nimbuild !\n");
@@ -99,6 +100,7 @@ int main(int argc, char *argv[]) {
         char answer;
         printf("Removing package: %s...\n", argv[2]);
         printf("Are you sure you want remove the package: [y/N] ");
+        fflush(stdout);
         scanf(" %c", &answer);
         if (answer != 'y' && answer != 'Y') {
             printf("Aborting removal of the package !\n");
