@@ -132,7 +132,7 @@ int main(int argc, char *argv[]) {
     }
     else {
         printf("Command unknown refer to the man page !\n");
-        return 1
+        return 1;
     }
     return 0;
     
