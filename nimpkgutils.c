@@ -16,12 +16,19 @@ int main(int argc, char *argv[]) {
             printf("ERROR: missing package argument !");
             return 1;
         }
-        FILE *pkg = fopen("/var/lib/nimpkgutils/pkgs.txt", "a");
-        if (pkg == NULL) {
-            printf("ERROR: can't open database!\n");
-            return 1;
+        FILE *db = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
+        if (db != NULL) { 
+            char line[256];
+            while (fgets(line, sizeof(line), db) != NULL) {
+                line[strcspn(line, "\n")] = '\0';
+                if (strcmp(line, argv[2]) == 0) {
+                printf("%s is already installed!\n", argv[2]);
+                fclose(db);
+                return 1;
+                }
+            }
+        fclose(db);
         }
-        if (strcmp(argv[2], ))
         char answer;
         printf("Installing nimbuild directory for package: %s...\n", argv[2]);
         printf("Are you sure you want to nimbuild the package: [y/N] ");
@@ -70,32 +77,62 @@ int main(int argc, char *argv[]) {
     }
     else if (strcmp(argv[1], "remove") == 0) {
         if (argc < 3) { printf("ERROR: missing package argument!\n"); return 1; }
-        FILE *pkg = fopen("pkgs.txt", "r");
-        if (pkg == NULL) {
-            printf("ERROR: can't open database!\n");
+        int found = 0;
+        char line[512];
+        FILE *db = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
+        if (db == NULL) {
+            printf("/var/lib/nimpkgutils/pkgs.txt does not exist, are you sure to have initialized the nimrepo ?\n");
             return 1;
         }
-        FILE *pkgtmp = fopen("pkgs.tmp", "w");
-        if (pkgtmp == NULL) {
-            printf("ERROR: can't open database!\n");
-            return 1;
-        }
-        printf("Removing package: %s\n", argv[2]);
-        char line[256];
-        while (fgets(line, sizeof(line), pkg) != NULL) {
+        while (fgets(line, sizeof(line), db) != NULL ) {
             line[strcspn(line, "\n")] = '\0';
-            if (strcmp(line, argv[2]) != 0) {
-                fprintf(pkgtmp, "%s\n", line);
+            if (strcmp(line, argv[2]) == 0) {
+                found = 1;
+                break;
             }
         }
-        fclose(pkg);
-        fclose(pkgtmp);
-        remove("pkgs.txt");
-        rename("pkgs.tmp", "pkgs.txt");
-        printf("Successfully removed package: %s\n", argv[2]);
+        fclose(db);
+        if (!found) {
+            printf("Package is not installed ! Cannot remove !\n");
+            return 1;
+        }
+        char answer;
+        printf("Removing package: %s...\n", argv[2]);
+        printf("Are you sure you want remove the package: [y/N] ");
+        scanf(" %c", &answer);
+        if (answer != 'y' && answer != 'Y') {
+            printf("Aborting removal of the package !\n");
+            return 1;
+        }
+        char listpath[512];
+        snprintf(listpath, sizeof(listpath), "/var/lib/nimpkgutils/%s.files", argv[2]);
+        FILE *list = fopen(listpath, "r");
+        if (list == NULL) {
+            printf("File doesn't exist !");
+            return 1;
+        }
+        while (fgets(line, sizeof(line), list) != NULL) {
+            line[strcspn(line, "\n")] = '\0';
+            remove(line + 1);
+        }
+        fclose(list);
+        remove(listpath);
+        FILE *db2    = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");  
+        FILE *pkgtmp = fopen("/var/lib/nimpkgutils/pkgs.tmp", "w");   
+        while (fgets(line, sizeof(line), db2) != NULL) {
+            line[strcspn(line, "\n")] = '\0';
+            if (strcmp(line, argv[2]) != 0) {
+                fprintf(pkgtmp, "%s\n", line);       
+            }
+        }
+        fclose(db2); fclose(pkgtmp);
+        remove("/var/lib/nimpkgutils/pkgs.txt");
+        rename("/var/lib/nimpkgutils/pkgs.tmp", "/var/lib/nimpkgutils/pkgs.txt");
+        printf("Package successfully removed !");
     }
     else {
         printf("Command unknown refer to the man page !");
     }
     return 0;
+    
 }
