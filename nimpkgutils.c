@@ -150,6 +150,22 @@ int main(int argc, char *argv[]) {
         rename("/var/lib/nimpkgutils/pkgs.tmp", "/var/lib/nimpkgutils/pkgs.txt");
         printf("Package successfully removed !\n");
     }
+    else if (strcmp(argv[1], "upgrade") == 0 ) {
+        FILE *db = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
+        if (db == NULL) {
+            printf("Error: file does not exist or run via root !\n");
+            return 1;
+        }
+        char line[512];
+        while (fgets(line, sizeof(line), db) != NULL) {
+            line[strcspn(line, "\n")] = '\0';
+            char name[128];
+            char version[64];
+            sscanf(line, "%127s %63s", name, version);
+            printf("The name of the package is: %s\nAnd the version of the package is: %s\n", name, version);
+        }
+        fclose(db);
+    }
     else {
         printf("Command unknown refer to the man page !\n");
         return 1;
