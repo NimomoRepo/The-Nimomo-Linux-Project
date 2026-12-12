@@ -16,9 +16,15 @@ int main(int argc, char *argv[]) {
             printf("ERROR: missing package argument !");
             return 1;
         }
+        FILE *pkg = fopen("/var/lib/nimpkgutils/pkgs.txt", "a");
+        if (pkg == NULL) {
+            printf("ERROR: can't open database!\n");
+            return 1;
+        }
+        if (strcmp(argv[2], ))
         char answer;
         printf("Installing nimbuild directory for package: %s...\n", argv[2]);
-        printf("Are you sure you want to nimbuild the package: [y/N]");
+        printf("Are you sure you want to nimbuild the package: [y/N] ");
         scanf(" %c", &answer);
         if (answer != 'y' && answer != 'Y') {
             printf("Aborting nimbuild !\n");
