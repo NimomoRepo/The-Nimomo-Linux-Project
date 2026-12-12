@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
         printf("Package succesfully installed !\n");
     } 
     else if (strcmp(argv[1], "list") == 0) { 
-        FILE *pkg = fopen("pkgs.txt", "r");
+        FILE *pkg = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
         if (pkg == NULL) {
             printf("ERROR: can't open database!\n");
             return 1;
@@ -59,7 +59,6 @@ int main(int argc, char *argv[]) {
         char line[256];
         while (fgets(line, sizeof(line), pkg) != NULL) {
             printf("- %s", line);
-            
         }
         fclose(pkg);
     }
