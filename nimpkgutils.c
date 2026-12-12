@@ -7,7 +7,7 @@
 #define REPO_DIR "/var/lib/nimpkgutils/repo"
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        printf("ERROR ! Missing arguments !");
+        printf("ERROR ! Missing arguments !\n");
         return 1;
     }
 
