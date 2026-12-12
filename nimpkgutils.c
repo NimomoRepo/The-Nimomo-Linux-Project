@@ -21,10 +21,12 @@ int main(int argc, char *argv[]) {
             char line[256];
             while (fgets(line, sizeof(line), db) != NULL) {
                 line[strcspn(line, "\n")] = '\0';
-                if (strcmp(line, argv[2]) == 0) {
-                printf("%s is already installed!\n", argv[2]);
-                fclose(db);
-                return 1;
+                char name[128];
+                sscanf(line, "%127s", name);
+                if (strcmp(name, argv[2]) == 0) {
+                    printf("%s is already installed!\n", argv[2]);
+                    fclose(db);
+                    return 1;
                 }
             }
         fclose(db);
@@ -44,6 +46,18 @@ int main(int argc, char *argv[]) {
             printf("ERROR: wrong path !\n");
             return 1;
         }
+        char version[64] = "unknown";
+        FILE *var = fopen("variable", "r");
+        if (var != NULL) {
+            char line[256];
+            while (fgets(line, sizeof(line), var) != NULL) {
+                line[strcspn(line, "\n")] = '\0';
+                if (strncmp(line, "version=", 8) == 0) {
+                    snprintf(version, sizeof(version), "%s", line + 8);
+                }
+            }
+        fclose(var);
+        }   
         char pkgdir[512];
         snprintf(pkgdir, sizeof(pkgdir), "/tmp/nimpkg/%s/pkg", argv[2]);
         setenv("pkgdir", pkgdir, 1);
@@ -60,7 +74,7 @@ int main(int argc, char *argv[]) {
             printf("ERROR: can't open database!\n");
             return 1;
         }
-        fprintf(pkg, "%s\n", argv[2]);
+        fprintf(pkg, "%s %s\n", argv[2], version);
         fclose(pkg);
         printf("Package succesfully installed !\n");
     } 
@@ -87,7 +101,9 @@ int main(int argc, char *argv[]) {
         }
         while (fgets(line, sizeof(line), db) != NULL ) {
             line[strcspn(line, "\n")] = '\0';
-            if (strcmp(line, argv[2]) == 0) {
+            char name[128];
+            sscanf(line, "%127s", name);
+            if (strcmp(name, argv[2]) == 0) {
                 found = 1;
                 break;
             }
@@ -123,7 +139,9 @@ int main(int argc, char *argv[]) {
         FILE *pkgtmp = fopen("/var/lib/nimpkgutils/pkgs.tmp", "w");   
         while (fgets(line, sizeof(line), db2) != NULL) {
             line[strcspn(line, "\n")] = '\0';
-            if (strcmp(line, argv[2]) != 0) {
+            char name[128];
+            sscanf(line, "%127s", name);
+            if (strcmp(name, argv[2]) != 0) {
                 fprintf(pkgtmp, "%s\n", line);       
             }
         }
