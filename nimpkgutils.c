@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
 
     if (strcmp(argv[1], "install") == 0) {
         if (argc < 3) {
-            printf("ERROR: missing package argument !");
+            printf("ERROR: missing package argument !\n");
             return 1;
         }
         FILE *db = fopen("/var/lib/nimpkgutils/pkgs.txt", "r");
@@ -40,18 +40,18 @@ int main(int argc, char *argv[]) {
         char path[512];
         snprintf(path, sizeof(path), "/var/lib/nimpkgutils/repo/%s", argv[2]);
         if (chdir(path) != 0) {
-            printf("ERROR: wrong path !");
+            printf("ERROR: wrong path !\n");
             return 1;
         }
         char pkgdir[512];
         snprintf(pkgdir, sizeof(pkgdir), "/tmp/nimpkg/%s/pkg", argv[2]);
         setenv("pkgdir", pkgdir, 1);
         if (system("chmod +x nimbuild.sh") != 0) {
-            printf("ERROR: chmod +x failed !");
+            printf("ERROR: chmod +x failed !\n");
             return 1;
         }
         if (system("sh ./nimbuild.sh") != 0) {
-            printf("ERROR: the file failed to build !");
+            printf("ERROR: the file failed to build !\n");
             return 1;
         }
         FILE *pkg = fopen("/var/lib/nimpkgutils/pkgs.txt", "a");
