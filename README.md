@@ -6,10 +6,15 @@ The point of this project is mainly to learn the C Programming Language, alongsi
 Nimomo Linux is built on the musl C library, or planned if you prefer.
 
 Wish to *test*, it's easy !
+
 clone the repo
+
 chmod +x nimsetup.sh
+
 doas/sudo mv nimsetup.sh /usr/bin/nimsetup
+
 doas/sudo nimsetup basestrap
+
 This command will setup everything, and make the nimutils available to use !
 
 NOT USABLE ON WINDOWS, LINUX ONLY.
