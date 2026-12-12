@@ -162,7 +162,21 @@ int main(int argc, char *argv[]) {
             char name[128];
             char version[64];
             sscanf(line, "%127s %63s", name, version);
-            printf("The name of the package is: %s\nAnd the version of the package is: %s\n", name, version);
+            char path[512];
+            snprintf(path, sizeof(path), "/var/lib/nimpkgutils/repo/%s/variable", name);
+            char repover[64] = "unknown";
+            FILE *var = fopen(path, "r");
+            if (var != NULL) {
+                char varline[64];
+                while (fgets(varline, sizeof(varline), var) != NULL) {
+                if (strncmp(varline, "version=", 8) == 0) {
+                    varline[strcspn(varline, "\n")] = '\0';
+                    snprintf(repover, sizeof(repover), "%s", varline + 8);
+                }
+            }
+            fclose(var); 
+            }
+            printf("The name of the package is: %s\nAnd the version of the package is: %s\nThe repo version is: %s\n", name, version, repover);
         }
         fclose(db);
     }
